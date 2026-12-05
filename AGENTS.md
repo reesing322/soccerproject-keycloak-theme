@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Keycloak themes for SoccerProject (`login`, `account`, `email`, provider `soccerproject`), pinned to
-**Keycloak 26.7.1** by the `Dockerfile`. [`README.md`](README.md) is the full reference: read the
+**Keycloak 26.8.2** by the `Dockerfile`. [`README.md`](README.md) is the full reference: read the
 section for the area you change before you change it. PRs target `main`; a merge that touches
 `themes/**` or the `Dockerfile` builds and pushes the image to GHCR (`.github/workflows/build.yml`).
 
