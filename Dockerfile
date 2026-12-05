@@ -1,4 +1,4 @@
-FROM quay.io/keycloak/keycloak:26.7.1
+FROM quay.io/keycloak/keycloak:26.8.2
 
 LABEL org.opencontainers.image.source="https://github.com/reesing322/soccerproject-keycloak-theme"
 

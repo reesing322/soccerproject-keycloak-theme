@@ -1,6 +1,6 @@
 # SoccerProject.com — Keycloak themes
 
-Three themes under one provider (`soccerproject`), built for **Keycloak 26.7.1**
+Three themes under one provider (`soccerproject`), built for **Keycloak 26.8.2**
 (the version the `Dockerfile` pins):
 
 | Theme | What it skins |
@@ -96,7 +96,7 @@ link names the page's client, or the app's (`spAppClientId` in
 `login/theme.properties`) when the page's client is one of Keycloak's own or
 missing.
 
-The forked base pages are pinned to Keycloak 26.7.1: re-diff each against
+The forked base pages are pinned to Keycloak 26.8.2 (unchanged upstream since 26.7.1): re-diff each against
 upstream on every Keycloak bump, because a bump will not update them. Every other auth page is Keycloak's own base
 template, picking up this design through the `properties.kc*Class` hooks that
 `login/theme.properties` maps onto our class names. That is the supported
@@ -159,10 +159,13 @@ into an English app. Czech was switched back on when the app added it.
 The other 27 bundles are still here and still generated; nothing was thrown away.
 Turning one back on needs no translation work for the auth pages — its code in
 `locales=` of the login, email and account `theme.properties`, and in the
-realm's `supportedLocales` — and every one of them has a **complete** base
-bundle in Keycloak 26.7.1, so no auth page comes out half-English when it is
-switched on: our own strings live in `login/messages/`, everything else is
-Keycloak's own translation. The full set is listed in a comment next to
+realm's `supportedLocales`. Our own strings live in `login/messages/`,
+everything else is Keycloak's own translation, and a key Keycloak has not
+translated falls back to English. In 26.8.2 Czech is complete; Dutch misses 35
+login keys (wallet/OID4VP, WebAuthn errors, the IdP-link confirmation pages,
+`orLabel`, `signInWithProvider`, `traceIdSupportMessage`), and most of the 27
+others miss more. Count the gaps against the base `messages_en.properties`
+before switching a language on. The full set is listed in a comment next to
 `locales=`. The **mails** are the exception: they need a hand-written
 `email/messages/messages_<code>.properties` (see below), or the HTML body comes
 out in English under a translated subject.
@@ -202,10 +205,10 @@ Keycloak's other Dutch mails (execute-actions, e-mail change, security alerts,
 Check that file after every edit and after a Keycloak upgrade:
 
 ```bash
-docker create --name kcjar quay.io/keycloak/keycloak:26.7.1
-docker cp kcjar:/opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-26.7.1.jar /tmp/
+docker create --name kcjar quay.io/keycloak/keycloak:26.8.2
+docker cp kcjar:/opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-26.8.2.jar /tmp/
 docker rm kcjar
-python3 tools/check_email_messages.py /tmp/org.keycloak.keycloak-themes-26.7.1.jar
+python3 tools/check_email_messages.py /tmp/org.keycloak.keycloak-themes-26.8.2.jar
 ```
 
 Without the jar it only checks for "u" and ASCII apostrophes. With the jar it

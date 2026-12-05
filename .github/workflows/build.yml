@@ -41,5 +41,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:26.7.1-theme-latest
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:26.7.1-theme-${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:26.8.2-theme-latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:26.8.2-theme-${{ github.sha }}
