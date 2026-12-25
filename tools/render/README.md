@@ -61,11 +61,11 @@ of the deployed theme — there Keycloak resolves its own bundle for the locale.
 
 ## The vendored bundle
 
-`keycloak-base-messages_en.properties` is a verbatim copy of Keycloak 26.7.1's
+`keycloak-base-messages_en.properties` is a verbatim copy of Keycloak 26.8.2's
 `themes/src/main/resources/theme/base/login/messages/messages_en.properties`,
 from keycloak/keycloak, Apache License 2.0. It is vendored so a preview does not
-need network access, and so the casing audit behind the `EN_ONLY` section of
-`tools/gen_messages.py` can be re-run against the exact strings the pinned
+need network access, so `tools/gen_messages.py` can refuse a key Keycloak does
+not have, and so the casing audit behind its `EN_ONLY` section can be re-run against the exact strings the pinned
 Keycloak ships. Refresh it when the `Dockerfile`'s Keycloak version moves.
 
 ## Output

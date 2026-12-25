@@ -2,7 +2,7 @@
 """
 Generates themes/soccerproject/login/messages/messages_<locale>.properties.
 
-Kept as a script rather than 30 hand-edited files so that adding a KEY is one
+Kept as a script rather than 32 hand-edited files so that adding a KEY is one
 edit in one place: forgetting a key in one locale silently falls back to
 English, which is exactly the half-translated page the theme is meant to avoid.
 Adding a LOCALE is a new entry here plus the code in theme.properties' locales=.
@@ -18,7 +18,16 @@ Two families of keys are written in every locale:
 
 Further sets go to some locales only, so the files are deliberately not all
 equal: EN_ONLY (en); MANAGER_NAME, VERIFY_OTHER_TAB, VERIFY_WAY_OUT, VERIFY_DEAD_END,
-ENV_BANNER, STALE_TAB, SET_PASSWORD, NO_PASSWORD_YET and PASSWORD_RULES (en, nl, cs); NL_JE (nl). The partial sets are listed in PARTIAL.
+ENV_BANNER, STALE_TAB, SET_PASSWORD, NO_PASSWORD_YET and PASSWORD_RULES (the
+locales the theme offers); NL_JE (nl). The partial sets are listed in PARTIAL.
+
+en, nl and cs are written in this file. The other 16 offered locales (theme#71,
+machine translated) live in tools/login/<locale>.properties: every key of the
+sets above, the two key families for a locale that has no entry in M (bg, et),
+and Keycloak's own strings that its bundle for that locale lacks. The
+generator refuses bad input there: a locale of locales= without its file, a
+line that is not a plain key=value, an empty value, and a key that neither a set
+here nor tools/render/keycloak-base-messages_en.properties knows.
 
 Dutch addresses the reader as "je", never "u" (theme#20): the game does, and
 the generator refuses a formal "u"/"uw" in any Dutch value.
@@ -76,14 +85,14 @@ ORDER = [
 # The brand line is the landing page's <h1>. `src/i18n/resources.ts` keeps it in
 # English in the Dutch bundle too, with the note: "de woordspeling op 'manage'
 # overleeft geen vertaling" -- the pun does not survive translation, and the
-# sign-in screen carries the same English line. Same call here, in all 30.
+# sign-in screen carries the same English line. Same call here, in every locale.
 HERO_TITLE = "Can you manage it?"
 
 # Keycloak's ENGLISH bundle is title case for these ("Forgot Your Password?"),
 # while our own card titles are sentence case (frontend#736). Its other bundles
 # are not: the Dutch is already "Bent u uw wachtwoord vergeten?" and
 # "Accountinformatie bijwerken". So this is an English-only defect, and
-# overriding all 30 would replace correct translations, in each language's own
+# overriding all of them would replace correct translations, in each language's own
 # capitalisation conventions, to fix a fault none of them have.
 EN_ONLY = {
     "emailForgotTitle": "Forgot your password?",
@@ -96,8 +105,8 @@ EN_ONLY = {
 }
 
 # The account's name is the manager name (frontend#1093), not Keycloak's
-# "username". Written for English, Dutch and Czech only; the other 27 locales
-# keep Keycloak's own translation of these keys.
+# "username". The locales the theme does not offer keep Keycloak's own
+# translation of these keys.
 # `managerName` and `managerUsername` do not exist in Keycloak at all: they are
 # the user-profile displayName keys (`${managerName}` on the registration form,
 # `${managerUsername}` on the realm's `username` attribute). Without them the
@@ -163,8 +172,7 @@ MANAGER_NAME = {
 
 # Verify-email page (theme#12): the link in the mail usually opens in a new tab and
 # leaves the sign-up tab on "Email verification" for good. One static line, no
-# polling. Written for English, Dutch and Czech only, like MANAGER_NAME; the other
-# 27 locales are not served (theme.properties locales=).
+# polling.
 VERIFY_OTHER_TAB = {
     "en": {"spVerifyOtherTab": "Verified in another tab? You can close this one."},
     "nl": {"spVerifyOtherTab": "Al bevestigd in een ander tabblad? Dan kun je dit tabblad sluiten."},
@@ -176,7 +184,6 @@ VERIFY_OTHER_TAB = {
 # blocks the account console), so the way out is its own restart-flow URL: back
 # to the login page, where "Create your club" starts a fresh sign-up. The first
 # account keeps its manager name, hence "a new manager name".
-# English, Dutch and Czech, like VERIFY_OTHER_TAB.
 VERIFY_WAY_OUT = {
     "en": {
         "spVerifyWrongAddress": "Wrong address?",
@@ -210,7 +217,6 @@ VERIFY_WAY_OUT = {
 # in another browser, which leaves the user logged out. Keycloak ends an admin
 # "execute actions" mail on the same page, so the text names no password. spExpiredLinkHint
 # (theme#63): under "Action expired", before spGetNewLink.
-# English, Dutch and Czech, like VERIFY_OTHER_TAB.
 VERIFY_DEAD_END = {
     "en": {
         "spEmailConfirmedTitle": "Your email is confirmed",
@@ -254,7 +260,7 @@ VERIFY_DEAD_END = {
 # reset link lands on that page, where "Choose a password" still reads right;
 # the reset case gets its own message (resetPasswordMessage, see NL_JE).
 # `emailVerifyInstruction2` is the verify page asking about a "code" while the
-# mail carries a link (#10 item 3). English, Dutch and Czech, like MANAGER_NAME.
+# mail carries a link (#10 item 3).
 SET_PASSWORD = {
     "en": {
         "updatePasswordTitle": "Choose a password",
@@ -482,7 +488,6 @@ NL_JE = {
 #     The second mail comes only while the address is unconfirmed: an account
 #     that confirmed it but left the password step gets one (theme#63).
 #   * emailExistsMessage -- Keycloak's "Email already exists." in our voice.
-# English, Dutch and Czech, like MANAGER_NAME.
 NO_PASSWORD_YET = {
     "en": {
         "spRegisterPasswordLater": "We’ll email you a link. You choose your password there.",
@@ -524,8 +529,7 @@ NO_PASSWORD_YET = {
 # confirmEmailAddressVerification[Header] is Keycloak's extra "confirm" page
 # for a fresh link in a browser without the sign-up session (info.ftl), in
 # Keycloak's wording ("e-mail address validation") until now.
-# English, Dutch and Czech, like VERIFY_DEAD_END. cookieNotFoundMessage left
-# NL_JE for this set.
+# cookieNotFoundMessage left NL_JE for this set.
 STALE_TAB = {
     "en": {
         "spStaleTabTitle": "This page has expired",
@@ -551,7 +555,6 @@ STALE_TAB = {
 # (theme#66). template.ftl draws it from these, one whole phrase per kind, as
 # the word order differs ("Development environment", "Ontwikkelomgeving").
 # spEnvNamed takes theme.properties' environment= when it is none of the kinds.
-# English, Dutch and Czech: the only languages the picker offers.
 ENV_BANNER = {
     "en": {
         "spEnvLocal": "Local environment",
@@ -666,29 +669,29 @@ M["nl"] = dict(
 
 M["fr"] = dict(
     spSendResetEmail="Envoyer le lien de réinitialisation",
-    spRememberedPassword="Vous vous souvenez de votre mot de passe ?",
+    spRememberedPassword="Tu te souviens de ton mot de passe ?",
     languages="Langue",
     loginAccountTitle="Se connecter",
-    registerTitle="Créez votre club",
+    registerTitle="Crée ton club",
     doLogIn="Se connecter",
-    doRegister="Créez votre club",
+    doRegister="Crée ton club",
     noAccount="Nouveau ici ?",
-    spHaveAccount="Vous avez déjà un compte ?",
-    spHeroDeck="Dirigez votre propre club de football. Quelques minutes par jour.",
-    spHeroLead="Votre club dispute un match de championnat chaque jour de semaine. Gratuit dans votre navigateur depuis 2004, désormais aussi sur mobile.",
+    spHaveAccount="Tu as déjà un compte ?",
+    spHeroDeck="Dirige ton propre club de football. Quelques minutes par jour.",
+    spHeroLead="Ton club dispute un match de championnat chaque jour de semaine. Gratuit dans ton navigateur depuis 2004, désormais aussi sur mobile.",
     spTrustFree="Gratuit",
     spTrustYears="En ligne depuis 2004",
     spTrustFair="Jamais de pay-to-win",
     spContinueWith="Continuer avec {0}",
-    spOrUseEmail="ou utilisez une adresse e-mail",
+    spOrUseEmail="ou utilise une adresse e-mail",
     spWaysTitle="Deux façons de commencer",
-    spWaySocial="Continuez avec votre compte Google ou Facebook — aucun nouveau mot de passe à retenir.",
-    spWayEmail="Ou créez un nouveau compte avec n’importe quelle autre adresse e-mail.",
-    spWayEmailOnly="Créez un nouveau compte avec n’importe quelle adresse e-mail.",
-    spRegisterLead="Continuez avec votre compte Google ou Facebook, ou créez un nouveau compte avec n’importe quelle autre adresse e-mail.",
-    spRegisterLeadEmailOnly="Créez votre compte avec n’importe quelle adresse e-mail.",
+    spWaySocial="Continue avec ton compte Google ou Facebook. Aucun nouveau mot de passe à retenir.",
+    spWayEmail="Ou crée un nouveau compte avec n’importe quelle autre adresse e-mail.",
+    spWayEmailOnly="Crée un nouveau compte avec n’importe quelle adresse e-mail.",
+    spRegisterLead="Continue avec ton compte Google ou Facebook, ou crée un nouveau compte avec n’importe quelle autre adresse e-mail.",
+    spRegisterLeadEmailOnly="Crée ton compte avec n’importe quelle adresse e-mail.",
     spRegisterFoot="Gratuit. Rien à télécharger et rien à payer.",
-    spFootLead="Depuis 2004, votre manager de football préféré.",
+    spFootLead="Depuis 2004, ton manager de football préféré.",
     spFaq="FAQ",
     spTerms="Conditions d’utilisation",
     spPrivacy="Politique de confidentialité",
@@ -1233,7 +1236,7 @@ M["lt"] = dict(
     spRegisterFoot="Nemokama. Nieko nereikia atsisiųsti ir nieko mokėti.",
     spFootLead="Nuo 2004 m. tavo mėgstamiausias futbolo vadybininkas.",
     spFaq="Dažni klausimai",
-    spTerms="Paslaugų sąlygos",
+    spTerms="Naudojimo sąlygos",
     spPrivacy="Privatumo pranešimas",
 )
 
@@ -1518,9 +1521,9 @@ HEADER = """# SoccerProject.com — %(name)s
 # GENERATED by tools/gen_messages.py — edit the copy there, not here, so that
 # a new key cannot land in some locales and not others.
 #
-# Only two things live in this file: base Keycloak keys re-worded in the
-# product's own voice, and the theme's own sp* keys. Every other string on
-# these pages is Keycloak's own translation for this locale.
+# This file holds base Keycloak keys re-worded in the product's own voice,
+# the theme's own sp* keys, and strings Keycloak's bundle for this locale
+# lacks. Every other string on these pages is Keycloak's own translation.
 """
 
 LOCALE_NAMES = {
@@ -1529,6 +1532,7 @@ LOCALE_NAMES = {
     "pt-BR": "Português (Brasil)", "ro": "Română",
     "cs": "Čeština", "sk": "Slovenčina", "sl": "Slovenščina",
     "pl": "Polski", "hu": "Magyar", "hr": "Hrvatski",
+    "bg": "Български", "et": "Eesti keel",
     "el": "Ελληνικά", "no": "Norsk",
     "sv": "Svenska", "da": "Dansk", "fi": "Suomi", "lt": "Lietuvių",
     "lv": "Latviešu", "tr": "Türkçe",
@@ -1537,6 +1541,58 @@ LOCALE_NAMES = {
     "id": "Bahasa Indonesia", "ja": "日本語",
     "ko": "한국어", "zh-CN": "中文",
 }
+
+
+def offered_locales(theme="login"):
+    """The locales= of themes/soccerproject/<theme>/theme.properties."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir,
+                        "themes", "soccerproject", theme, "theme.properties")
+    with io.open(path, encoding="utf-8") as fh:
+        return re.search(r"^locales=(.+)$", fh.read(), re.M).group(1).strip().split(",")
+
+
+def load_translations(problems):
+    """Folds tools/login/<locale>.properties into M and PARTIAL."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    folder = os.path.join(here, "login")
+    with io.open(os.path.join(here, "render", "keycloak-base-messages_en.properties"), encoding="utf-8") as fh:
+        base = {line.partition("=")[0].strip() for line in fh.read().splitlines()}
+    for code in offered_locales():
+        if code not in ("en", "nl", "cs") and not os.path.isfile(os.path.join(folder, code + ".properties")):
+            problems.append("%s is in locales= but has no tools/login/%s.properties" % (code, code))
+    gaps = {}
+    for filename in sorted(os.listdir(folder)):
+        code, ext = os.path.splitext(filename)
+        if ext != ".properties":
+            continue
+        rest = {}
+        with io.open(os.path.join(folder, filename), encoding="utf-8") as fh:
+            for line in fh.read().splitlines():
+                if not line.strip() or line.startswith("#"):
+                    continue
+                key, sep, value = line.partition("=")
+                # One plain line per key: no continuation, no padding.
+                if not sep or not key or key != key.strip() or not value.strip() or line.endswith("\\"):
+                    problems.append("%s: bad line in tools/login: %s" % (code, line[:60]))
+                    continue
+                if key in rest:
+                    problems.append("%s: %s appears twice in tools/login" % (code, key))
+                # The one escape these files use: "\:", as in Keycloak's bundles.
+                rest[key] = value.replace("\\:", ":")
+        for name, sets, _ in PARTIAL:
+            if name == "NL_JE":
+                continue
+            missing = [k for k in sets["en"] if k not in rest]
+            if missing:
+                problems.append("%s: %s missing %s" % (code, name, missing))
+            sets[code] = {k: rest.pop(k) for k in sets["en"] if k in rest}
+        if code not in M:
+            M[code] = {k: rest.pop(k) for k, _ in ORDER if k in rest}
+        unknown = sorted(k for k in rest if k not in base)
+        if unknown:
+            problems.append("%s: not a Keycloak key: %s" % (code, unknown))
+        gaps[code] = rest
+    PARTIAL.append(("GAPS", gaps, "Keycloak strings its own bundle for this locale lacks."))
 
 
 def escape(value):
@@ -1553,6 +1609,7 @@ def main():
 
     keys = [k for k, _ in ORDER] + sorted(ALIASES)
     problems = []
+    load_translations(problems)
 
     for code, values in M.items():
         values = dict(values)
@@ -1608,7 +1665,7 @@ def main():
                         fh.write("%s=%s\n" % (key, escape(M[code][key])))
         print(path)
 
-    print("%d locales, %d common keys each (en/nl/cs carry more)" % (len(M), len(keys)))
+    print("%d locales, %d common keys each (the offered ones carry more)" % (len(M), len(keys)))
 
 
 if __name__ == "__main__":

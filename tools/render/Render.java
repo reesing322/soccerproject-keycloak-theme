@@ -581,6 +581,15 @@ public class Render {
             model.put("triggered_from_display_unsupported", false);
             // Last, so a case can override any default above.
             model.putAll(extra);
+            // Keycloak puts the summary in the model after MessageFormat, so a
+            // bundle's '' is one quote there, as it is in msg(). Only a raw bundle
+            // value: a case that formatted its own must not be formatted twice.
+            if (model.get("message") instanceof Map<?, ?> message && message.get("summary") instanceof String summary
+                    && messages.containsValue(summary)) {
+                Map<Object, Object> formatted = new HashMap<>(message);
+                formatted.put("summary", new MessageFormat(summary, Locale.ENGLISH).format(new Object[0]));
+                model.put("message", formatted);
+            }
             try {
                 StringWriter w = new StringWriter();
                 cfg.getTemplate(tpl).process(model, w);
