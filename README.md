@@ -218,7 +218,9 @@ docker rm kcjar
 python3 tools/check_email_messages.py /tmp/org.keycloak.keycloak-themes-26.8.2.jar
 ```
 
-Without the jar it only checks for "u" and ASCII apostrophes. With the jar it
+Without the jar it checks every locale of `locales=`, email and account, for the
+keys and arguments of `messages_en` and for ASCII apostrophes, and the Dutch
+email bundle for "u". With the jar it
 also fails on a Keycloak Dutch key that says "u" and is not overridden, and on
 an override that uses a `{n}` Keycloak does not pass.
 

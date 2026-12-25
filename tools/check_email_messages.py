@@ -1,9 +1,10 @@
-"""Check the email theme's hand-written Dutch bundle (theme#34).
+"""Check the hand-written email and account bundles (theme#34, theme#71).
 
     python3 tools/check_email_messages.py [path/to/org.keycloak.keycloak-themes-<ver>.jar]
 
-Always: no formal "u"/"uw" and no ASCII apostrophe in
-themes/soccerproject/email/messages/messages_nl.properties, the same two rules
+Always, for every locale in the theme's locales=, email and account: each key of
+messages_en is there, with the same {n} and {{name}} arguments, and no value
+has an ASCII apostrophe. Dutch also has no formal "u"/"uw", the rule
 gen_messages.py enforces for the login bundle.
 
 With Keycloak's themes jar (copy it out of the image, see README): every key of
@@ -21,11 +22,12 @@ import zipfile
 
 sys.dont_write_bytecode = True  # no tools/__pycache__ from the import below
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also under python3 -I
-from gen_messages import FORMAL_NL  # noqa: E402
+from gen_messages import FORMAL_NL, offered_locales  # noqa: E402
 
 BUNDLE = "themes/soccerproject/email/messages/messages_nl.properties"
 BASE = "theme/base/email/messages/messages_nl.properties"
 ARG = re.compile(r"\{(\d+)")
+ANY_ARG = re.compile(r"\{\{\w+\}\}|\{\d+")
 
 # Overridden by our own HTML templates, so their base text never reaches a player.
 UNUSED = {"emailVerificationBodyHtml", "passwordResetBodyHtml"}
@@ -45,15 +47,42 @@ def parse(text):
     return values
 
 
+def check_parity(root, problems):
+    count = 0
+    for theme in ("email", "account"):
+        folder = os.path.join(root, "themes", "soccerproject", theme, "messages")
+        bundles = {}
+        for code in offered_locales(theme):
+            path = os.path.join(folder, "messages_%s.properties" % code)
+            if not os.path.isfile(path):
+                problems.append("%s/%s: no messages_%s.properties" % (theme, code, code))
+                continue
+            with io.open(path, encoding="utf-8") as fh:
+                bundles[code] = parse(fh.read())
+        for code, bundle in bundles.items():
+            count += 1
+            for key, value in bundle.items():
+                if "'" in value:
+                    problems.append("%s/%s: %s has an ASCII apostrophe (MessageFormat eats it)" % (theme, code, key))
+            for key, value in bundles.get("en", {}).items():
+                if not bundle.get(key, "").strip():
+                    problems.append("%s/%s: %s is missing" % (theme, code, key))
+                    continue
+                want, got = set(ANY_ARG.findall(value)), set(ANY_ARG.findall(bundle[key]))
+                if want != got:
+                    problems.append("%s/%s: %s has arguments %s, en has %s" % (
+                        theme, code, key, sorted(got), sorted(want)))
+    return count
+
+
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with io.open(os.path.join(root, BUNDLE), encoding="utf-8") as fh:
         ours = parse(fh.read())
 
     problems = []
+    count = check_parity(root, problems)
     for key, value in ours.items():
-        if "'" in value:
-            problems.append("%s contains an ASCII apostrophe (MessageFormat eats it)" % key)
         if FORMAL_NL.search(value):
             problems.append("%s addresses the reader as “u”; the game says “je”" % key)
 
@@ -72,6 +101,7 @@ def main():
 
     if problems:
         raise SystemExit("\n".join(problems))
+    print("%d email and account bundles match en" % count)
     print("%s: %d keys, no formal “u”%s" % (BUNDLE, len(ours), ", every formal base key overridden" if len(sys.argv) > 1 else ""))
 
 

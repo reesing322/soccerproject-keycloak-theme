@@ -24,7 +24,10 @@ locales the theme offers); NL_JE (nl). The partial sets are listed in PARTIAL.
 en, nl and cs are written in this file. The other 16 offered locales (theme#71,
 machine translated) live in tools/login/<locale>.properties: every key of the
 sets above, the two key families for a locale that has no entry in M (bg, et),
-and Keycloak's own strings that its bundle for that locale lacks.
+and Keycloak's own strings that its bundle for that locale lacks. The
+generator refuses bad input there: a locale of locales= without its file, a
+line that is not a plain key=value, an empty value, and a key that neither a set
+here nor tools/render/keycloak-base-messages_en.properties knows.
 
 Dutch addresses the reader as "je", never "u" (theme#20): the game does, and
 the generator refuses a formal "u"/"uw" in any Dutch value.
@@ -666,29 +669,29 @@ M["nl"] = dict(
 
 M["fr"] = dict(
     spSendResetEmail="Envoyer le lien de réinitialisation",
-    spRememberedPassword="Vous vous souvenez de votre mot de passe ?",
+    spRememberedPassword="Tu te souviens de ton mot de passe ?",
     languages="Langue",
     loginAccountTitle="Se connecter",
-    registerTitle="Créez votre club",
+    registerTitle="Crée ton club",
     doLogIn="Se connecter",
-    doRegister="Créez votre club",
+    doRegister="Crée ton club",
     noAccount="Nouveau ici ?",
-    spHaveAccount="Vous avez déjà un compte ?",
-    spHeroDeck="Dirigez votre propre club de football. Quelques minutes par jour.",
-    spHeroLead="Votre club dispute un match de championnat chaque jour de semaine. Gratuit dans votre navigateur depuis 2004, désormais aussi sur mobile.",
+    spHaveAccount="Tu as déjà un compte ?",
+    spHeroDeck="Dirige ton propre club de football. Quelques minutes par jour.",
+    spHeroLead="Ton club dispute un match de championnat chaque jour de semaine. Gratuit dans ton navigateur depuis 2004, désormais aussi sur mobile.",
     spTrustFree="Gratuit",
     spTrustYears="En ligne depuis 2004",
     spTrustFair="Jamais de pay-to-win",
     spContinueWith="Continuer avec {0}",
-    spOrUseEmail="ou utilisez une adresse e-mail",
+    spOrUseEmail="ou utilise une adresse e-mail",
     spWaysTitle="Deux façons de commencer",
-    spWaySocial="Continuez avec votre compte Google ou Facebook — aucun nouveau mot de passe à retenir.",
-    spWayEmail="Ou créez un nouveau compte avec n’importe quelle autre adresse e-mail.",
-    spWayEmailOnly="Créez un nouveau compte avec n’importe quelle adresse e-mail.",
-    spRegisterLead="Continuez avec votre compte Google ou Facebook, ou créez un nouveau compte avec n’importe quelle autre adresse e-mail.",
-    spRegisterLeadEmailOnly="Créez votre compte avec n’importe quelle adresse e-mail.",
+    spWaySocial="Continue avec ton compte Google ou Facebook. Aucun nouveau mot de passe à retenir.",
+    spWayEmail="Ou crée un nouveau compte avec n’importe quelle autre adresse e-mail.",
+    spWayEmailOnly="Crée un nouveau compte avec n’importe quelle adresse e-mail.",
+    spRegisterLead="Continue avec ton compte Google ou Facebook, ou crée un nouveau compte avec n’importe quelle autre adresse e-mail.",
+    spRegisterLeadEmailOnly="Crée ton compte avec n’importe quelle adresse e-mail.",
     spRegisterFoot="Gratuit. Rien à télécharger et rien à payer.",
-    spFootLead="Depuis 2004, votre manager de football préféré.",
+    spFootLead="Depuis 2004, ton manager de football préféré.",
     spFaq="FAQ",
     spTerms="Conditions d’utilisation",
     spPrivacy="Politique de confidentialité",
@@ -1233,7 +1236,7 @@ M["lt"] = dict(
     spRegisterFoot="Nemokama. Nieko nereikia atsisiųsti ir nieko mokėti.",
     spFootLead="Nuo 2004 m. tavo mėgstamiausias futbolo vadybininkas.",
     spFaq="Dažni klausimai",
-    spTerms="Paslaugų sąlygos",
+    spTerms="Naudojimo sąlygos",
     spPrivacy="Privatumo pranešimas",
 )
 
@@ -1540,9 +1543,23 @@ LOCALE_NAMES = {
 }
 
 
+def offered_locales(theme="login"):
+    """The locales= of themes/soccerproject/<theme>/theme.properties."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir,
+                        "themes", "soccerproject", theme, "theme.properties")
+    with io.open(path, encoding="utf-8") as fh:
+        return re.search(r"^locales=(.+)$", fh.read(), re.M).group(1).strip().split(",")
+
+
 def load_translations(problems):
     """Folds tools/login/<locale>.properties into M and PARTIAL."""
-    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "login")
+    here = os.path.dirname(os.path.abspath(__file__))
+    folder = os.path.join(here, "login")
+    with io.open(os.path.join(here, "render", "keycloak-base-messages_en.properties"), encoding="utf-8") as fh:
+        base = {line.partition("=")[0].strip() for line in fh.read().splitlines()}
+    for code in offered_locales():
+        if code not in ("en", "nl", "cs") and not os.path.isfile(os.path.join(folder, code + ".properties")):
+            problems.append("%s is in locales= but has no tools/login/%s.properties" % (code, code))
     gaps = {}
     for filename in sorted(os.listdir(folder)):
         code, ext = os.path.splitext(filename)
@@ -1553,7 +1570,11 @@ def load_translations(problems):
             for line in fh.read().splitlines():
                 if not line.strip() or line.startswith("#"):
                     continue
-                key, _, value = line.partition("=")
+                key, sep, value = line.partition("=")
+                # One plain line per key: no continuation, no padding.
+                if not sep or not key or key != key.strip() or not value.strip() or line.endswith("\\"):
+                    problems.append("%s: bad line in tools/login: %s" % (code, line[:60]))
+                    continue
                 if key in rest:
                     problems.append("%s: %s appears twice in tools/login" % (code, key))
                 # The one escape these files use: "\:", as in Keycloak's bundles.
@@ -1567,6 +1588,9 @@ def load_translations(problems):
             sets[code] = {k: rest.pop(k) for k in sets["en"] if k in rest}
         if code not in M:
             M[code] = {k: rest.pop(k) for k, _ in ORDER if k in rest}
+        unknown = sorted(k for k in rest if k not in base)
+        if unknown:
+            problems.append("%s: not a Keycloak key: %s" % (code, unknown))
         gaps[code] = rest
     PARTIAL.append(("GAPS", gaps, "Keycloak strings its own bundle for this locale lacks."))
 
