@@ -526,8 +526,7 @@ NO_PASSWORD_YET = {
 # confirmEmailAddressVerification[Header] is Keycloak's extra "confirm" page
 # for a fresh link in a browser without the sign-up session (info.ftl), in
 # Keycloak's wording ("e-mail address validation") until now.
-# cookieNotFoundMessage left
-# NL_JE for this set.
+# cookieNotFoundMessage left NL_JE for this set.
 STALE_TAB = {
     "en": {
         "spStaleTabTitle": "This page has expired",
