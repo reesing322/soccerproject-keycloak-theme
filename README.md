@@ -25,7 +25,7 @@ it is the landing page's own composition, palette and type:
 | the puppet mark | `public/puppet-white.png`, byte-identical |
 
 When the landing page's handoff changes, change it there first and mirror it in
-`themes/soccerproject/login/resources/css/sp-login.v10.css`. Do not tune those
+`themes/soccerproject/login/resources/css/sp-login.v11.css`. Do not tune those
 values by eye.
 
 **No dark mode, and no theme toggle.** The landing page pins its palette and
@@ -151,32 +151,39 @@ ways in" panel.
 
 ## Languages
 
-**Three are offered: English, Dutch and Czech**, the languages the application
-ships (`src/i18n/locales.ts`). Cut back from 30 in frontend#735: the others
-signed a manager in to auth pages in their own language and then dropped them
-into an English app. Czech was switched back on when the app added it.
+**Nineteen are offered:** `en`, `nl`, `cs`, and since theme#71 `ro`, `sk`, `it`,
+`pl`, `lt`, `de`, `hu`, `et`, `bg`, `pt` (European Portuguese), `es`, `fi`,
+`el`, `hr`, `tr` and `fr`. The texts of the sixteen newer languages are machine
+translated and not reviewed by a speaker. The slogan "Can you manage it?" stays
+English. Each follows the game's form of address (informal) in our own strings;
+Keycloak's own bundle strings are not re-worded and can be formal.
 
-The other 27 bundles are still here and still generated; nothing was thrown away.
-Turning one back on needs no translation work for the auth pages — its code in
-`locales=` of the login, email and account `theme.properties`, and in the
-realm's `supportedLocales`. Our own strings live in `login/messages/`,
-everything else is Keycloak's own translation, and a key Keycloak has not
-translated falls back to English. In 26.8.2 Czech is complete; Dutch misses 35
-login keys (wallet/OID4VP, WebAuthn errors, the IdP-link confirmation pages,
-`orLabel`, `signInWithProvider`, `traceIdSupportMessage`), and most of the 27
-others miss more. Count the gaps against the base `messages_en.properties`
-before switching a language on. The full set is listed in a comment next to
-`locales=`. The **mails** are the exception: they need a hand-written
-`email/messages/messages_<code>.properties` (see below), or the HTML body comes
-out in English under a translated subject.
+Two things have to agree for the picker to offer a language:
 
-The obvious next step is to enable them in step with the app's own switcher, one
-language at a time, rather than all at once.
-
-Two things have to agree for the picker to appear at all:
-
-1. `locales=` in `themes/soccerproject/login/theme.properties`
+1. `locales=` in the login, account and email `theme.properties`
 2. `supportedLocales` on the realm — `soccerproject-keycloak-config/soccerproject-realm.json`
+
+Each language has three sets of texts:
+
+- **Auth pages:** `login/messages/`, generated (below). The copy of the sixteen
+  newer languages is in `tools/login/<code>.properties`.
+- **Mails:** `email/messages/messages_<code>.properties`, hand written, with
+  every key of `messages_en.properties`: the HTML mails read every sentence from
+  there.
+- **Account console:** `account/messages/messages_<code>.properties`, hand
+  written.
+
+Everything else is Keycloak's own translation, and a key it has not translated
+falls back to English. Keycloak 26.8.2 has no bundle at all for `bg` and `et`,
+and gaps for several others. Our files fill the gaps for the pages and mails this
+realm uses. Features the realm does not use (passkeys, recovery codes,
+organizations, wallet credentials, …) can still show English, so fill those
+strings before you switch such a feature on. `messages/` holds more login
+bundles than are offered; count their gaps against Keycloak's `messages_en`
+before you add one.
+
+Greek and Cyrillic render in Manrope (`resources/fonts/` of the login and account
+themes, licence beside the files), limited by `unicode-range`.
 
 `login/messages/*.properties` is **generated**. Edit `tools/gen_messages.py` and
 re-run it, so a new key cannot land in some locales and not others:
@@ -219,7 +226,7 @@ an override that uses a `{n}` Keycloak does not pass.
 (theme#9, theme#16). The realm's `username` attribute keeps `displayName:
 ${username}`, a key Keycloak defines in every theme, so the admin console still
 says "Username" while the login bundle (generated, `MANAGER_NAME`) and the
-account bundle (`account/messages/`, hand written, en/nl/cs) override it to
+account bundle (`account/messages/`, hand written) override it to
 "Manager name". Both also define `managerName` and `managerUsername`, so a realm
 whose user profile points `displayName` at one of those renders the same text.
 A locale without these keys falls back to English: Keycloak 26.7.1 resolves a
@@ -232,7 +239,7 @@ the terms page and the link to it agree. `EN_ONLY` overrides Keycloak's own
 **English** strings and nothing else: its English bundle is title case in places
 ("Forgot Your Password?", "Try Another Way") where our copy is sentence case,
 but its other bundles are not — the Dutch is already "Bent u uw wachtwoord
-vergeten?". Overriding all 30 to fix an English fault would replace correct
+vergeten?". Overriding every locale to fix an English fault would replace correct
 translations, in each language's own capitalisation conventions, with ours.
 
 ## Reviewing a change without a running Keycloak
@@ -272,7 +279,8 @@ and last names should give them a `pattern` that rejects those characters.
 
 Keycloak serves theme resources with a 30-day cache header and the URL does not
 change when a file's *content* does. After editing the CSS, rename it
-(`sp-login.v10.css` → `v11`) and update `styles=` in `login/theme.properties`.
+(`sp-login.v11.css` → `v12`) and update `styles=` in that theme’s
+`theme.properties`.
 
 The favicons are cache-busted with a `?v=` query instead, because
 `template.ftl` writes those URLs itself — bump the four `?v=` in its `<head>`.
